@@ -1,4 +1,4 @@
-name: "Refresh jdk from Upstream"
+name: "Refresh jdk28 from Upstream"
 on:
   schedule:
     - cron: '0 8 * * *'
@@ -15,7 +15,7 @@ permissions:
 jobs:
     refresh-jdk:
         runs-on: ubuntu-latest
-        name: "Update Corretto-jdk"
+        name: "Update Corretto-28"
         if: github.repository_owner == 'corretto'
         steps:
             - name: "Checkout code"
@@ -29,18 +29,18 @@ jobs:
                 git config user.email "no-reply@amazon.com"
                 git config user.name "corretto-github-robot"
                 
-            - name: "Merge openjdk/jdk:master to the corretto-jdk:develop"
+            - name: "Merge openjdk/jdk:jdk28 to the corretto-28:develop"
               id: merge-jdk
               shell: bash
-              run: bash ./.github/scripts/merge-upstream.sh $UPSTREAM_REMOTE master "Merge upstream-jdk"
+              run: bash ./.github/scripts/merge-upstream.sh $UPSTREAM_REMOTE jdk28 "Merge upstream-jdk"
                 
             - name: "Update Corretto version"
               shell: bash
               run: bash ./.github/scripts/update-version.sh $UPSTREAM_REMOTE
-            - name: "Push to the corretto-jdk"
+            - name: "Push to the corretto-28"
               run: git push origin $LOCAL_BRANCH
 
-            - name: "Fail on openjdk/jdk:master merge conflict"
+            - name: "Fail on openjdk/jdk:jdk28 merge conflict"
               if: steps.merge-jdk.outputs.conflict == 'true'
               env:
                 CONFLICT_COMMIT: ${{ steps.merge-jdk.outputs.conflict_commit }}
@@ -53,7 +53,7 @@ jobs:
               run: |
                 git checkout $LOCAL_LEYDEN
                 git fetch $UPSTREAM_LEYDEN premain || exit 1
-                git merge -m "Merging openjdk/leyden:premain to corretto-jdk:leyden" FETCH_HEAD
+                git merge -m "Merging openjdk/leyden:premain to corretto-28:leyden" FETCH_HEAD
                 git push origin $LOCAL_LEYDEN
 
             - name: "Update leyden version.txt from develop"
