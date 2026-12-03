@@ -8,7 +8,6 @@ env:
   UPSTREAM_LEYDEN: https://github.com/openjdk/leyden.git
   LOCAL_BRANCH: develop
   LOCAL_LEYDEN: leyden
-  
 permissions:
   contents: write
 
